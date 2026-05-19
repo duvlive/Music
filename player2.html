@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DUV LIVE MUSIC PLAYER</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0e0e0e;
+      color: #fff;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      color: #ff4081;
+      margin-bottom: 20px;
+    }
+    audio {
+      width: 80%;
+      margin: 20px auto;
+      display: block;
+    }
+    button, input[type="file"] {
+      background: #ff4081;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover, input[type="file"]:hover {
+      background: #e91e63;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      margin: 5px 0;
+      cursor: pointer;
+    }
+    li:hover {
+      color: #ff4081;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎶 DUV LIVE MUSIC PLAYER</h1>
+
+  <input type="file" id="fileInput" accept="audio/*" multiple />
+  <h2 id="songTitle">No song loaded</h2>
+  <audio id="player" controls></audio>
+
+  <div>
+    <button onclick="prevSong()">⏮️ Previous</button>
+    <button onclick="nextSong()">⏭️ Next</button>
+  </div>
+
+  <ul id="playlist"></ul>
+
+  <script>
+    let songs = [];
+    let currentSong = 0;
+    const player = document.getElementById("player");
+    const songTitle = document.getElementById("songTitle");
+    const playlist = document.getElementById("playlist");
+
+    document.getElementById("fileInput").addEventListener("change", (event) => {
+      const files = Array.from(event.target.files);
+      songs = files.map(file => URL.createObjectURL(file));
+      updatePlaylist(files);
+      if (songs.length > 0) {
+        currentSong = 0;
+        loadSong(currentSong, files[currentSong].name);
+      }
+    });
+
+    function updatePlaylist(files) {
+      playlist.innerHTML = "";
+      files.forEach((file, index) => {
+        const li = document.createElement("li");
+        li.textContent = file.name;
+        li.onclick = () => {
+          currentSong = index;
+          loadSong(index, file.name);
+        };
+        playlist.appendChild(li);
+      });
+    }
+
+    function loadSong(index, name) {
+      player.src = songs[index];
+      songTitle.textContent = "Now Playing: " + name;
+      player.play();
+    }
+
+    function nextSong() {
+      currentSong = (currentSong + 1) % songs.length;
+      loadSong(currentSong, document.querySelectorAll("#playlist li")[currentSong].textContent);
+    }
+
+    function prevSong() {
+      currentSong = (currentSong - 1 + songs.length) % songs.length;
+      loadSong(currentSong, document.querySelectorAll("#playlist li")[currentSong].textContent);
+    }
+
+    player.addEventListener("ended", nextSong);
+  </script>
+</body>
+</html>
