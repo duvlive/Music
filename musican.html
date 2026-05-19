@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Folder Viewer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+    }
+    button {
+      background: #1db954;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      color: white;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+    button:hover {
+      background: #17a74a;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      width: 100%;
+      max-width: 600px;
+    }
+    li {
+      background: #1e1e1e;
+      margin: 4px 0;
+      padding: 10px;
+      border-radius: 4px;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎶 My Music Folder</h1>
+  <button id="pickFolderBtn">Select Music Folder</button>
+  <ul id="songList"></ul>
+
+  <script>
+    const pickFolderBtn = document.getElementById('pickFolderBtn');
+    const songList = document.getElementById('songList');
+
+    pickFolderBtn.addEventListener('click', async () => {
+      try {
+        // Let user choose a folder
+        const dirHandle = await window.showDirectoryPicker();
+
+        let songs = [];
+        for await (const entry of dirHandle.values()) {
+          if (entry.kind === 'file') {
+            // Filter to only common audio files
+            const name = entry.name;
+            if (/\.(mp3|wav|flac|m4a|ogg)$/i.test(name)) {
+              songs.push(name);
+            }
+          }
+        }
+
+        // Sort alphabetically
+        songs.sort((a, b) => a.localeCompare(b));
+
+        // Display the songs
+        songList.innerHTML = songs.length
+          ? songs.map(song => `<li>${song}</li>`).join('')
+          : '<li>No music files found.</li>';
+      } catch (err) {
+        console.error(err);
+        alert('Error accessing folder or permission denied.');
+      }
+    });
+  </script>
+</body>
+</html>
